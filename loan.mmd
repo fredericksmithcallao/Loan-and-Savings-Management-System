@@ -1,0 +1,261 @@
+erDiagram
+    admins {
+        INTEGER admin_id PK
+        TEXT username
+        TEXT password_hash
+        TEXT full_name
+        TEXT email
+        TEXT created_at
+    }
+
+    admin_activity_logs {
+        INTEGER log_id PK
+        INTEGER admin_id FK
+        TEXT action_type
+        TEXT target_table
+        INTEGER target_id
+        TEXT description
+        TEXT logged_at
+    }
+
+    users {
+        INTEGER user_id PK
+        TEXT username
+        TEXT password_hash
+        TEXT account_type
+        TEXT account_status
+        TEXT created_at
+    }
+
+    user_profiles {
+        INTEGER profile_id PK
+        INTEGER user_id FK
+        TEXT full_name
+        TEXT address
+        TEXT gender
+        TEXT birthday
+        TEXT email
+        TEXT contact_number
+        TEXT tin_number
+        INTEGER is_verified
+    }
+
+    bank_details {
+        INTEGER bank_id PK
+        INTEGER user_id FK
+        TEXT bank_name
+        TEXT account_number
+        TEXT card_holder_name
+    }
+
+    employment_info {
+        INTEGER employment_id PK
+        INTEGER user_id FK
+        TEXT company_name
+        TEXT company_address
+        TEXT company_phone
+        TEXT position
+        REAL monthly_earnings
+    }
+
+    registration_applications {
+        INTEGER application_id PK
+        INTEGER user_id FK
+        TEXT status
+        TEXT submitted_at
+        INTEGER reviewed_by FK
+        TEXT reviewed_at
+        TEXT rejection_reason
+        INTEGER tin_verified
+        INTEGER company_verified
+        TEXT delete_after
+    }
+
+    submitted_documents {
+        INTEGER document_id PK
+        INTEGER application_id FK
+        TEXT document_type
+        TEXT file_path
+        INTEGER is_legit
+        TEXT uploaded_at
+    }
+
+    blocked_emails {
+        INTEGER blocked_id PK
+        TEXT email
+        TEXT reason
+        INTEGER blocked_by FK
+        TEXT blocked_at
+    }
+
+    notifications {
+        INTEGER notification_id PK
+        INTEGER user_id FK
+        INTEGER sent_by FK
+        TEXT channel
+        TEXT subject
+        TEXT message
+        INTEGER is_read
+        TEXT sent_at
+    }
+
+    loan_limits {
+        INTEGER user_id PK,FK
+        INTEGER credit_limit
+        INTEGER max_term_months
+        TEXT updated_at
+    }
+
+    loans {
+        INTEGER loan_id PK
+        INTEGER user_id FK
+        INTEGER principal_amount
+        REAL interest_rate
+        REAL interest_amount
+        REAL received_amount
+        INTEGER term_months
+        TEXT status
+        TEXT rejection_reason
+        TEXT applied_at
+        INTEGER reviewed_by FK
+        TEXT reviewed_at
+        TEXT released_at
+        TEXT payment_status
+    }
+
+    loan_transactions {
+        INTEGER loan_transaction_id PK
+        TEXT transaction_code
+        INTEGER user_id FK
+        INTEGER loan_id FK
+        TEXT transaction_type
+        INTEGER amount_before
+        INTEGER amount_after
+        INTEGER term_before
+        INTEGER term_after
+        TEXT status
+        TEXT remarks
+        TEXT created_at
+        INTEGER reviewed_by FK
+    }
+
+    billing_statements {
+        INTEGER billing_id PK
+        INTEGER loan_id FK
+        INTEGER installment_no
+        TEXT date_generated
+        TEXT due_date
+        REAL amount_due
+        REAL interest_amount
+        REAL penalty_amount
+        REAL total_amount
+        TEXT status
+        TEXT paid_at
+    }
+
+    loan_payments {
+        INTEGER payment_id PK
+        INTEGER billing_id FK
+        REAL amount_paid
+        TEXT payment_method
+        TEXT reference_no
+        TEXT payment_date
+    }
+
+    savings_accounts {
+        INTEGER savings_id PK
+        INTEGER user_id FK
+        REAL balance
+        TEXT zero_balance_since
+        TEXT opened_at
+    }
+
+    withdrawal_requests {
+        INTEGER request_id PK
+        INTEGER savings_id FK
+        REAL amount
+        TEXT status
+        TEXT requested_at
+        INTEGER reviewed_by FK
+        INTEGER reviewed_at
+        TEXT admin_note
+    }
+
+    savings_transactions {
+        INTEGER transaction_id PK
+        TEXT transaction_code
+        INTEGER savings_id FK
+        INTEGER request_id FK
+        TEXT category
+        REAL amount
+        TEXT status
+        TEXT created_at
+        TEXT processed_at
+        TEXT remarks
+    }
+
+    company_income {
+        INTEGER income_id PK
+        INTEGER income_year
+        REAL total_income
+        INTEGER recorded_by FK
+        TEXT recorded_at
+    }
+
+    money_back_computations {
+        INTEGER computation_id PK
+        INTEGER income_id FK
+        REAL rate
+        REAL total_allocation
+        INTEGER premium_member_count
+        REAL amount_per_member
+        INTEGER computed_by FK
+        TEXT computed_at
+    }
+
+    money_back_allocations {
+        INTEGER allocation_id PK
+        INTEGER computation_id FK
+        INTEGER user_id FK
+        INTEGER savings_transaction_id FK
+        REAL amount
+    }
+
+    users ||--o| user_profiles : "has profile"
+    users ||--o| bank_details : "has bank"
+    users ||--o| employment_info : "has employment"
+    users ||--o| loan_limits : "has limit"
+    users ||--o| savings_accounts : "has savings"
+    users ||--o{ registration_applications : "submits"
+    users ||--o{ notifications : "receives"
+    users ||--o{ loans : "applies for"
+    users ||--o{ loan_transactions : "initiates"
+    users ||--o{ money_back_allocations : "receives"
+
+    admins ||--o{ admin_activity_logs : "logs"
+    admins ||--o{ registration_applications : "reviews"
+    admins ||--o{ blocked_emails : "blocks"
+    admins ||--o{ notifications : "sends"
+    admins ||--o{ loans : "reviews"
+    admins ||--o{ loan_transactions : "reviews"
+    admins ||--o{ withdrawal_requests : "reviews"
+    admins ||--o{ company_income : "records"
+    admins ||--o{ money_back_computations : "computes"
+
+    registration_applications ||--o{ submitted_documents : "includes"
+
+    loans ||--o{ loan_transactions : "tracks"
+    loans ||--o{ billing_statements : "generates"
+
+    billing_statements ||--o{ loan_payments : "settled by"
+
+    savings_accounts ||--o{ withdrawal_requests : "requests"
+    savings_accounts ||--o{ savings_transactions : "records"
+
+    withdrawal_requests ||--o| savings_transactions : "creates"
+
+    company_income ||--o| money_back_computations : "computed in"
+
+    money_back_computations ||--o{ money_back_allocations : "distributes"
+    savings_transactions ||--o| money_back_allocations : "credits"
+
